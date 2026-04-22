@@ -3,20 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>도로 선형설계 완화곡선 계산기</title>
+    <title>도로 선형설계 정밀 계산기</title>
     <style>
         :root {
-            --primary: #1a56db;
-            --primary-hover: #1e40af;
-            --bg-color: #f3f4f6;
+            --primary: #047857;
+            --primary-hover: #065f46;
+            --bg-color: #f8fafc;
             --card-bg: #ffffff;
-            --text-main: #111827;
-            --text-sub: #6b7280;
-            --border: #e5e7eb;
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+            --border: #cbd5e1;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
             background-color: var(--bg-color);
             color: var(--text-main);
             margin: 0;
@@ -30,42 +30,41 @@
         .calculator-card {
             background-color: var(--card-bg);
             width: 100%;
-            max-width: 420px;
-            border-radius: 16px;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-            padding: 30px;
-            box-sizing: border-box;
+            max-width: 480px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            padding: 24px;
+            border: 1px solid var(--border);
         }
 
         .header {
             text-align: center;
-            margin-bottom: 25px;
-            padding-bottom: 15px;
-            border-bottom: 2px solid var(--border);
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 16px;
         }
 
         .header h1 {
-            font-size: 1.4rem;
-            margin: 0 0 5px 0;
-            color: var(--text-main);
+            font-size: 1.25rem;
+            margin: 0 0 4px 0;
+            color: var(--primary);
         }
 
         .header p {
-            font-size: 0.9rem;
+            font-size: 0.875rem;
             color: var(--text-sub);
             margin: 0;
         }
 
         .input-group {
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
 
         .input-group label {
             display: block;
-            font-size: 0.95rem;
+            font-size: 0.875rem;
             font-weight: 600;
-            margin-bottom: 8px;
-            color: #374151;
+            margin-bottom: 6px;
         }
 
         .input-wrapper {
@@ -74,27 +73,20 @@
 
         .input-wrapper input {
             width: 100%;
-            padding: 12px 15px;
-            font-size: 1.1rem;
+            padding: 10px 12px;
+            font-size: 1rem;
             border: 1px solid var(--border);
-            border-radius: 8px;
+            border-radius: 6px;
             box-sizing: border-box;
-            transition: border-color 0.2s;
-        }
-
-        .input-wrapper input:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.2);
         }
 
         .input-wrapper .unit {
             position: absolute;
-            right: 15px;
+            right: 12px;
             top: 50%;
             transform: translateY(-50%);
+            font-size: 0.875rem;
             color: var(--text-sub);
-            font-weight: 500;
         }
 
         button {
@@ -102,13 +94,12 @@
             background-color: var(--primary);
             color: white;
             border: none;
-            padding: 14px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            border-radius: 8px;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 6px;
             cursor: pointer;
-            transition: background-color 0.2s;
-            margin-top: 10px;
+            margin-top: 8px;
         }
 
         button:hover {
@@ -116,42 +107,48 @@
         }
 
         .result-box {
-            margin-top: 25px;
-            background-color: #f8fafc;
-            border: 1px solid var(--border);
+            margin-top: 24px;
+            background-color: #f1f5f9;
             border-radius: 8px;
-            padding: 20px;
-            display: none; /* 초기에는 숨김 */
+            padding: 16px;
+            display: none;
         }
 
         .result-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 0;
+            margin-bottom: 12px;
         }
 
-        .result-item:not(:last-child) {
-            border-bottom: 1px dashed var(--border);
+        .result-item:last-child {
+            margin-bottom: 0;
         }
 
         .result-label {
-            font-weight: 600;
-            color: #475569;
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-sub);
+            margin-bottom: 2px;
         }
 
         .result-value {
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: var(--primary);
+            display: block;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            word-break: break-all;
         }
 
-        .error-msg {
-            color: #dc2626;
-            font-size: 0.9rem;
+        .precision-value {
+            color: #059669;
+            font-size: 1.1rem;
+        }
+
+        .formula-info {
+            font-size: 0.75rem;
+            color: var(--text-sub);
+            margin-top: 16px;
             text-align: center;
-            margin-top: 10px;
-            display: none;
         }
     </style>
 </head>
@@ -159,81 +156,77 @@
 
 <div class="calculator-card">
     <div class="header">
-        <h1>클로소이드 완화곡선 제원 계산</h1>
-        <p>이정량(f) 및 접선장 보정량(k)</p>
+        <h1>완화곡선 정밀 제원 계산기</h1>
+        <p>파라미터(A) 기준 이정량 산출</p>
     </div>
 
     <div class="input-group">
         <label for="radius">곡선반경 (R)</label>
         <div class="input-wrapper">
-            <input type="number" id="radius" inputmode="decimal" placeholder="예: 250">
+            <input type="number" id="radius" step="any" placeholder="예: 300">
             <span class="unit">m</span>
         </div>
     </div>
 
     <div class="input-group">
-        <label for="length">완화곡선 길이 (L)</label>
+        <label for="paramA">클로소이드 파라미터 (A)</label>
         <div class="input-wrapper">
-            <input type="number" id="length" inputmode="decimal" placeholder="예: 40">
-            <span class="unit">m</span>
+            <input type="number" id="paramA" step="any" placeholder="예: 100">
         </div>
     </div>
 
-    <button onclick="calculate()">계산 실행</button>
-    <div id="error-msg" class="error-msg">값을 올바르게 입력해주세요.</div>
+    <button onclick="calculate()">정밀 계산 실행</button>
 
     <div id="result-box" class="result-box">
         <div class="result-item">
-            <span class="result-label">이정량 (f)</span>
-            <span class="result-value" id="res-f">0.000 m</span>
+            <span class="result-label">이정량 (f) - 소수점 12자리</span>
+            <span class="result-value precision-value" id="res-f">0.000000000000 m</span>
         </div>
         <div class="result-item">
-            <span class="result-label">접선장 보정 (k)</span>
+            <span class="result-label">완화곡선 길이 (L = A²/R)</span>
+            <span class="result-value" id="res-l">0.000 m</span>
+        </div>
+        <div class="result-item">
+            <span class="result-label">접선장 보정량 (k)</span>
             <span class="result-value" id="res-k">0.000 m</span>
         </div>
-        <div class="result-item">
-            <span class="result-label">클로소이드 파라미터 (A)</span>
-            <span class="result-value" id="res-a" style="color: #64748b; font-size: 1.1rem;">0.000</span>
-        </div>
+    </div>
+
+    <div class="formula-info">
+        L = A² / R<br>
+        f ≈ L² / 24R - L⁴ / 2688R³
     </div>
 </div>
 
 <script>
     function calculate() {
         const R = parseFloat(document.getElementById('radius').value);
-        const L = parseFloat(document.getElementById('length').value);
-        const errorMsg = document.getElementById('error-msg');
+        const A = parseFloat(document.getElementById('paramA').value);
         const resultBox = document.getElementById('result-box');
 
-        // 입력값 검증
-        if (isNaN(R) || isNaN(L) || R <= 0 || L <= 0) {
-            errorMsg.style.display = 'block';
-            resultBox.style.display = 'none';
+        if (isNaN(R) || isNaN(A) || R <= 0 || A <= 0) {
+            alert("R과 A값을 정확히 입력해주세요.");
             return;
         }
 
-        errorMsg.style.display = 'none';
+        // 1. A값을 이용한 완화곡선 길이(L) 산출
+        const L = (A * A) / R;
 
-        // 1. 이정량 계산 (f = L^2 / 24R - L^4 / 2688R^3 ...)
-        // 통상적인 선형설계 정밀도를 위해 근사식이 아닌 2항까지 적용
+        // 2. 이정량(f) 고정밀 계산 (2항까지 적용)
         const term1_f = Math.pow(L, 2) / (24 * R);
         const term2_f = Math.pow(L, 4) / (2688 * Math.pow(R, 3));
         const f = term1_f - term2_f;
 
-        // 2. 접선장 보정량 계산 (k = Xm = L/2 - L^3 / 240R^2 ...)
+        // 3. 접선장 보정량(k) 계산
         const term1_k = L / 2;
         const term2_k = Math.pow(L, 3) / (240 * Math.pow(R, 2));
         const k = term1_k - term2_k;
 
-        // 3. 파라미터 A 계산 (A = sqrt(R * L))
-        const A = Math.sqrt(R * L);
+        // 결과 출력
+        document.getElementById('res-f').innerText = f.toFixed(12) + " m";
+        document.getElementById('res-l').innerText = L.toFixed(4) + " m";
+        document.getElementById('res-k').innerText = k.toFixed(4) + " m";
 
-        // 결과 화면에 출력 (소수점 셋째자리)
-        document.getElementById('res-f').innerText = f.toFixed(3) + " m";
-        document.getElementById('res-k').innerText = k.toFixed(3) + " m";
-        document.getElementById('res-a').innerText = A.toFixed(3);
-
-        // 결과 박스 보여주기
         resultBox.style.display = 'block';
     }
 </script>
