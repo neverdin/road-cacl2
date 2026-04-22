@@ -1,323 +1,1154 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>도로 선형설계 통합 클로소이드 계산기</title>
-    <style>
-        :root {
-            --primary: #0f766e;
-            --primary-hover: #115e59;
-            --bg-color: #f8fafc;
-            --card-bg: #ffffff;
-            --text-main: #1e293b;
-            --text-sub: #64748b;
-            --border: #cbd5e1;
-        }
-
-        body {
-            font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
-
-        .calculator-card {
-            background-color: var(--card-bg);
-            width: 100%;
-            max-width: 500px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
-            padding: 24px;
-            border: 1px solid var(--border);
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 24px;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 16px;
-        }
-
-        .header h1 {
-            font-size: 1.25rem;
-            margin: 0 0 8px 0;
-            color: var(--primary);
-        }
-
-        .type-selector {
-            width: 100%;
-            padding: 10px;
-            font-size: 1rem;
-            border: 1px solid var(--primary);
-            border-radius: 6px;
-            background-color: #f0fdf4;
-            color: var(--primary-hover);
-            font-weight: 600;
-            margin-bottom: 20px;
-            outline: none;
-        }
-
-        .input-group {
-            margin-bottom: 16px;
-            display: none; /* JS로 제어 */
-        }
-
-        .input-group.active {
-            display: block;
-        }
-
-        .input-group label {
-            display: block;
-            font-size: 0.875rem;
-            font-weight: 600;
-            margin-bottom: 6px;
-        }
-
-        .input-wrapper {
-            position: relative;
-        }
-
-        .input-wrapper input {
-            width: 100%;
-            padding: 10px 12px;
-            font-size: 1rem;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            box-sizing: border-box;
-        }
-
-        .input-wrapper .unit {
-            position: absolute;
-            right: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: 0.875rem;
-            color: var(--text-sub);
-        }
-
-        button {
-            width: 100%;
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            padding: 12px;
-            font-size: 1rem;
-            font-weight: 600;
-            border-radius: 6px;
-            cursor: pointer;
-            margin-top: 8px;
-        }
-
-        button:hover {
-            background-color: var(--primary-hover);
-        }
-
-        .result-box {
-            margin-top: 24px;
-            background-color: #f1f5f9;
-            border-radius: 8px;
-            padding: 16px;
-            display: none;
-        }
-
-        .result-section {
-            margin-bottom: 16px;
-            padding-bottom: 16px;
-            border-bottom: 1px dashed var(--border);
-        }
-
-        .result-section:last-child {
-            margin-bottom: 0;
-            padding-bottom: 0;
-            border-bottom: none;
-        }
-        
-        .section-title {
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: var(--primary);
-            margin-bottom: 10px;
-        }
-
-        .result-item {
-            margin-bottom: 10px;
-        }
-
-        .result-label {
-            display: block;
-            font-size: 0.75rem;
-            font-weight: 700;
-            color: var(--text-sub);
-            margin-bottom: 2px;
-        }
-
-        .result-value {
-            display: block;
-            font-family: "JetBrains Mono", monospace;
-            font-size: 1rem;
-            font-weight: 700;
-            color: var(--text-main);
-            word-break: break-all;
-        }
-
-        .precision-value {
-            color: #059669;
-            font-size: 1.1rem;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>클로소이드 계산기 (기본형 · S형 · 계란형)</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Malgun Gothic', '맑은 고딕', sans-serif;
+  background: #f5f7fa;
+  color: #1a202c;
+  margin: 0;
+  padding: 14px;
+  line-height: 1.5;
+  font-size: 13px;
+}
+h1 { font-size: 17px; margin: 0 0 2px 0; color: #1a365d; }
+.subtitle { font-size: 11.5px; color: #718096; margin-bottom: 12px; }
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+  border-bottom: 2px solid #cbd5e0;
+}
+.tab-btn {
+  padding: 8px 16px;
+  border: none;
+  background: transparent;
+  border-radius: 6px 6px 0 0;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  color: #718096;
+  transition: all 0.15s;
+  margin-bottom: -2px;
+  border-bottom: 2px solid transparent;
+}
+.tab-btn:hover { background: #edf2f7; color: #2d3748; }
+.tab-btn.active { color: #2c5282; border-bottom-color: #2c5282; background: #ebf8ff; }
+.card {
+  background: white;
+  border-radius: 8px;
+  padding: 12px 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  margin-bottom: 12px;
+}
+.card h2 {
+  font-size: 13px;
+  margin: 0 0 10px 0;
+  color: #2d3748;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 6px;
+  letter-spacing: -0.2px;
+}
+.input-row {
+  display: grid;
+  grid-template-columns: 140px 1fr 28px;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.input-row label { font-size: 12.5px; color: #4a5568; }
+input, select {
+  padding: 5px 8px;
+  border: 1px solid #cbd5e0;
+  border-radius: 4px;
+  font-size: 13px;
+  width: 100%;
+  font-family: inherit;
+}
+input:focus, select:focus {
+  outline: 2px solid #3182ce;
+  outline-offset: -1px;
+  border-color: #3182ce;
+}
+.unit { font-size: 11px; color: #718096; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { padding: 5px 8px; text-align: left; border-bottom: 1px solid #edf2f7; }
+th { font-weight: 600; color: #4a5568; background: #f7fafc; font-size: 11.5px; }
+td.value { font-family: 'SF Mono', Menlo, 'Consolas', monospace; font-weight: 600; color: #1a365d; text-align: right; }
+.highlight-row { background: #fffaf0; }
+.highlight-row td.value { color: #c05621; font-size: 12.5px; letter-spacing: -0.3px; }
+.badge { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
+.pass { color: #22543d; background: #c6f6d5; }
+.fail { color: #822727; background: #fed7d7; }
+.check-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 7px 0;
+  border-bottom: 1px solid #edf2f7;
+  gap: 10px;
+}
+.check-item:last-child { border-bottom: none; }
+.check-label { color: #2d3748; font-size: 12.5px; font-weight: 500; }
+.check-detail { font-size: 11px; color: #718096; margin-top: 2px; }
+.diagram-wrap {
+  background: #fafbfc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 4px;
+  margin-top: 4px;
+}
+svg { display: block; width: 100%; height: auto; }
+.mode-toggle { display: flex; gap: 4px; margin-bottom: 10px; }
+.mode-toggle button {
+  flex: 1; padding: 6px;
+  border: 1px solid #cbd5e0; background: white;
+  border-radius: 4px; cursor: pointer;
+  font-size: 11.5px; font-family: inherit;
+  transition: all 0.15s;
+}
+.mode-toggle button:hover { background: #edf2f7; }
+.mode-toggle button.active { background: #3182ce; color: white; border-color: #3182ce; }
+.note {
+  font-size: 11px; color: #5a6b82;
+  margin-top: 8px; padding: 8px 10px;
+  background: #f0f7ff; border-radius: 4px;
+  border-left: 3px solid #3182ce;
+}
+.legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; font-size: 11px; color: #4a5568; }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+.legend .dot { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.col-header {
+  background: #edf2f7;
+  padding: 6px 8px;
+  border-radius: 4px;
+  font-weight: 700;
+  color: #2c5282;
+  font-size: 12px;
+  margin-bottom: 6px;
+  text-align: center;
+}
+.col-header.r1 { background: #fff5f5; color: #9b2c2c; }
+.col-header.r2 { background: #ebf8ff; color: #2c5282; }
+.section-subhead {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #4a5568;
+  margin: 10px 0 6px 0;
+  padding: 3px 6px;
+  background: #edf2f7;
+  border-radius: 3px;
+}
+@media (min-width: 820px) {
+  .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+}
+</style>
 </head>
 <body>
 
-<div class="calculator-card">
-    <div class="header">
-        <h1>통합 클로소이드 계산기</h1>
-        
-        <select id="curveType" class="type-selector" onchange="changeType()">
-            <option value="basic">단일 클로소이드 (Basic)</option>
-            <option value="s_shape">S형 클로소이드 (S-Shape)</option>
-            <option value="egg">계란형 클로소이드 (Egg-Shape)</option>
-        </select>
+<h1>클로소이드 계산기</h1>
+<div class="subtitle">기본형 · S형(반향) · 계란형(난형) 완화곡선 해석 및 설계기준 검토 · 고속도로 설계용</div>
+
+<div class="tabs">
+  <button class="tab-btn active" id="tabbtn-basic" onclick="showTab('basic')">기본형</button>
+  <button class="tab-btn" id="tabbtn-s" onclick="showTab('s')">S형 (반향)</button>
+  <button class="tab-btn" id="tabbtn-egg" onclick="showTab('egg')">계란형 (난형)</button>
+</div>
+
+<!-- ============================== 기본형 ============================== -->
+<div class="tab-content" id="tab-basic">
+  <div class="card">
+    <h2>입력 조건 — 기본형</h2>
+    <div class="mode-toggle">
+      <button id="mode-forward" class="active" onclick="setMode('forward')">정산 (A, R → ΔR)</button>
+      <button id="mode-inverse" onclick="setMode('inverse')">역산 (ΔR, R → A)</button>
+    </div>
+    <div class="input-row">
+      <label>설계속도 V</label>
+      <select id="V" onchange="computeBasic()">
+        <option value="120">120 km/h</option>
+        <option value="110">110 km/h</option>
+        <option value="100" selected>100 km/h</option>
+        <option value="80">80 km/h</option>
+        <option value="70">70 km/h</option>
+        <option value="60">60 km/h</option>
+        <option value="50">50 km/h</option>
+        <option value="40">40 km/h</option>
+        <option value="30">30 km/h</option>
+      </select>
+      <span></span>
+    </div>
+    <div class="input-row">
+      <label>원곡선 반경 R</label>
+      <input type="number" id="R" value="460" step="10" min="1" oninput="computeBasic()">
+      <span class="unit">m</span>
+    </div>
+    <div class="input-row" id="row-A">
+      <label>클로소이드 A</label>
+      <input type="number" id="A" value="230" step="5" min="1" oninput="computeBasic()">
+      <span class="unit">m</span>
+    </div>
+    <div class="input-row" id="row-dR" style="display:none;">
+      <label>이정량 ΔR (목표)</label>
+      <input type="number" id="dR_in" value="0.50" step="0.05" min="0.01" oninput="computeBasic()">
+      <span class="unit">m</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="card">
+        <h2>계산 결과</h2>
+        <table>
+          <tr><th>항목</th><th>기호</th><th style="text-align:right;">값</th></tr>
+          <tr><td>클로소이드 파라미터</td><td>A</td><td class="value" id="out-A">-</td></tr>
+          <tr><td>원곡선 반경</td><td>R</td><td class="value" id="out-R">-</td></tr>
+          <tr><td>완화곡선 길이</td><td>L = A²/R</td><td class="value" id="out-L">-</td></tr>
+          <tr><td>접선각</td><td>τ</td><td class="value" id="out-tau">-</td></tr>
+          <tr><td>SC점 X좌표</td><td>X</td><td class="value" id="out-X">-</td></tr>
+          <tr><td>SC점 Y좌표</td><td>Y</td><td class="value" id="out-Y">-</td></tr>
+          <tr class="highlight-row"><td><strong>이정량</strong></td><td><strong>ΔR</strong></td><td class="value" id="out-dR">-</td></tr>
+          <tr><td>접선 보정량</td><td>k = X − R·sinτ</td><td class="value" id="out-k">-</td></tr>
+        </table>
+        <div class="note">
+          <strong>공식:</strong> ΔR = Y − R(1 − cosτ) ≒ L²/(24R) − L⁴/(2688R³) ≒ A⁴/(24R³)<br>
+          τ = L/(2R) = A²/(2R²), L = A²/R
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>설계기준 검토</h2>
+        <div id="checks"></div>
+        <div class="note" id="overall-note" style="display:none;"></div>
+      </div>
     </div>
 
-    <div id="group-r1" class="input-group active">
-        <label id="label-r1" for="val-r1">곡선반경 R</label>
-        <div class="input-wrapper"><input type="number" id="val-r1" step="any"><span class="unit">m</span></div>
+    <div>
+      <div class="card">
+        <h2>클로소이드 기하도</h2>
+        <div class="diagram-wrap">
+          <svg id="diagram" viewBox="0 0 420 320" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="legend">
+          <span><span class="dot" style="background:#2d3748;"></span>직선</span>
+          <span><span class="dot" style="background:#e53e3e;"></span>클로소이드</span>
+          <span><span class="dot" style="background:#3182ce;"></span>원곡선</span>
+          <span><span class="dot" style="background:#a0aec0;"></span>이동 전</span>
+          <span><span class="dot" style="background:#c05621;"></span>ΔR</span>
+        </div>
+        <div class="note" style="margin-top:10px;">
+          TS = 직선 끝점 / 클로소이드 시작점 · SC = 클로소이드 끝점 / 원곡선 시작점
+        </div>
+      </div>
     </div>
-    
-    <div id="group-a1" class="input-group active">
-        <label id="label-a1" for="val-a1">파라미터 A</label>
-        <div class="input-wrapper"><input type="number" id="val-a1" step="any"></div>
+  </div>
+</div>
+
+<!-- ============================== S형 ============================== -->
+<div class="tab-content" id="tab-s" style="display:none;">
+  <div class="card">
+    <h2>입력 조건 — S형 (반향곡선 연결)</h2>
+    <div class="input-row">
+      <label>설계속도 V</label>
+      <select id="V-s" onchange="computeS()">
+        <option value="120">120 km/h</option>
+        <option value="110">110 km/h</option>
+        <option value="100" selected>100 km/h</option>
+        <option value="80">80 km/h</option>
+        <option value="70">70 km/h</option>
+        <option value="60">60 km/h</option>
+        <option value="50">50 km/h</option>
+        <option value="40">40 km/h</option>
+        <option value="30">30 km/h</option>
+      </select>
+      <span></span>
+    </div>
+    <div class="two-col" style="gap:14px;">
+      <div>
+        <div class="col-header r1">제1곡선 (좌측)</div>
+        <div class="input-row">
+          <label>원곡선 반경 R₁</label>
+          <input type="number" id="R1-s" value="460" step="10" min="1" oninput="computeS()">
+          <span class="unit">m</span>
+        </div>
+        <div class="input-row">
+          <label>클로소이드 A₁</label>
+          <input type="number" id="A1-s" value="230" step="5" min="1" oninput="computeS()">
+          <span class="unit">m</span>
+        </div>
+      </div>
+      <div>
+        <div class="col-header r2">제2곡선 (우측)</div>
+        <div class="input-row">
+          <label>원곡선 반경 R₂</label>
+          <input type="number" id="R2-s" value="380" step="10" min="1" oninput="computeS()">
+          <span class="unit">m</span>
+        </div>
+        <div class="input-row">
+          <label>클로소이드 A₂</label>
+          <input type="number" id="A2-s" value="200" step="5" min="1" oninput="computeS()">
+          <span class="unit">m</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="card">
+        <h2>계산 결과 — 좌측 / 우측</h2>
+        <div class="two-col">
+          <div>
+            <div class="col-header r1">제1측 (R₁, A₁)</div>
+            <table>
+              <tr><td>A₁</td><td class="value" id="out-s-A1">-</td></tr>
+              <tr><td>R₁</td><td class="value" id="out-s-R1">-</td></tr>
+              <tr><td>L₁</td><td class="value" id="out-s-L1">-</td></tr>
+              <tr><td>τ₁</td><td class="value" id="out-s-tau1">-</td></tr>
+              <tr><td>X₁</td><td class="value" id="out-s-X1">-</td></tr>
+              <tr><td>Y₁</td><td class="value" id="out-s-Y1">-</td></tr>
+              <tr class="highlight-row"><td><strong>ΔR₁</strong></td><td class="value" id="out-s-dR1">-</td></tr>
+              <tr><td>k₁</td><td class="value" id="out-s-k1">-</td></tr>
+            </table>
+          </div>
+          <div>
+            <div class="col-header r2">제2측 (R₂, A₂)</div>
+            <table>
+              <tr><td>A₂</td><td class="value" id="out-s-A2">-</td></tr>
+              <tr><td>R₂</td><td class="value" id="out-s-R2">-</td></tr>
+              <tr><td>L₂</td><td class="value" id="out-s-L2">-</td></tr>
+              <tr><td>τ₂</td><td class="value" id="out-s-tau2">-</td></tr>
+              <tr><td>X₂</td><td class="value" id="out-s-X2">-</td></tr>
+              <tr><td>Y₂</td><td class="value" id="out-s-Y2">-</td></tr>
+              <tr class="highlight-row"><td><strong>ΔR₂</strong></td><td class="value" id="out-s-dR2">-</td></tr>
+              <tr><td>k₂</td><td class="value" id="out-s-k2">-</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="section-subhead">전체 제원</div>
+        <table>
+          <tr><td>두 원 중심간 거리</td><td class="value" id="out-s-dist">-</td></tr>
+          <tr><td>두 반경 합</td><td class="value" id="out-s-rsum">-</td></tr>
+          <tr class="highlight-row"><td><strong>이정량 합 = D − (R₁+R₂)</strong></td><td class="value" id="out-s-shiftSum">-</td></tr>
+          <tr><td>참고: ΔR₁ + ΔR₂ (개별 합)</td><td class="value" id="out-s-shiftAdd">-</td></tr>
+          <tr><td>A₁ / A₂ 비율</td><td class="value" id="out-s-ratio">-</td></tr>
+          <tr><td>전체 완화곡선 길이 (L₁ + L₂)</td><td class="value" id="out-s-Lsum">-</td></tr>
+        </table>
+        <div class="note">
+          S형: 반대 방향 두 원곡선을 역곡선점(공통접선점)에서 두 개의 클로소이드로 연결.
+          역곡선점에서 양측 클로소이드가 곡률 0의 공통접선을 공유.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>설계기준 검토 — S형</h2>
+        <div id="checks-s"></div>
+        <div class="note" id="overall-note-s" style="display:none;"></div>
+      </div>
     </div>
 
-    <div id="group-r2" class="input-group">
-        <label id="label-r2" for="val-r2">곡선반경 R2</label>
-        <div class="input-wrapper"><input type="number" id="val-r2" step="any"><span class="unit">m</span></div>
+    <div>
+      <div class="card">
+        <h2>S형 클로소이드 기하도</h2>
+        <div class="diagram-wrap">
+          <svg id="diagram-s" viewBox="0 0 420 320" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="legend">
+          <span><span class="dot" style="background:#e53e3e;"></span>클로소이드</span>
+          <span><span class="dot" style="background:#9b2c2c;"></span>원곡선 R₁</span>
+          <span><span class="dot" style="background:#2c5282;"></span>원곡선 R₂</span>
+          <span><span class="dot" style="background:#2d3748;"></span>공통접선</span>
+        </div>
+        <div class="note" style="margin-top:10px;">
+          IP = 역곡선점(공통접선점) · CS₁, SC₂ = 원곡선 ↔ 클로소이드 전이점
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== 계란형 ============================== -->
+<div class="tab-content" id="tab-egg" style="display:none;">
+  <div class="card">
+    <h2>입력 조건 — 계란형 (난형 · 복심곡선 연결)</h2>
+    <div class="input-row">
+      <label>설계속도 V</label>
+      <select id="V-e" onchange="computeEgg()">
+        <option value="120">120 km/h</option>
+        <option value="110">110 km/h</option>
+        <option value="100" selected>100 km/h</option>
+        <option value="80">80 km/h</option>
+        <option value="70">70 km/h</option>
+        <option value="60">60 km/h</option>
+        <option value="50">50 km/h</option>
+        <option value="40">40 km/h</option>
+        <option value="30">30 km/h</option>
+      </select>
+      <span></span>
+    </div>
+    <div class="input-row">
+      <label>큰 원곡선 R₁ (외측)</label>
+      <input type="number" id="R1-e" value="500" step="10" min="1" oninput="computeEgg()">
+      <span class="unit">m</span>
+    </div>
+    <div class="input-row">
+      <label>작은 원곡선 R₂ (내측)</label>
+      <input type="number" id="R2-e" value="300" step="10" min="1" oninput="computeEgg()">
+      <span class="unit">m</span>
+    </div>
+    <div class="input-row">
+      <label>클로소이드 A</label>
+      <input type="number" id="A-e" value="200" step="5" min="1" oninput="computeEgg()">
+      <span class="unit">m</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="card">
+        <h2>계산 결과</h2>
+        <table>
+          <tr><th>항목</th><th>기호</th><th style="text-align:right;">값</th></tr>
+          <tr><td>클로소이드 파라미터</td><td>A</td><td class="value" id="out-e-A">-</td></tr>
+          <tr><td>큰 원 반경</td><td>R₁</td><td class="value" id="out-e-R1">-</td></tr>
+          <tr><td>작은 원 반경</td><td>R₂</td><td class="value" id="out-e-R2">-</td></tr>
+          <tr><td>반경비</td><td>R₁/R₂</td><td class="value" id="out-e-ratio">-</td></tr>
+          <tr><td>가상 전체 길이 (R₂까지)</td><td>L_S = A²/R₂</td><td class="value" id="out-e-Ls">-</td></tr>
+          <tr><td>가상 시작 위치 (R₁까지)</td><td>L_L = A²/R₁</td><td class="value" id="out-e-Ll">-</td></tr>
+          <tr style="background:#e6f7ff;"><td><strong>실제 클로소이드 길이</strong></td><td><strong>L = L_S − L_L</strong></td><td class="value" id="out-e-L">-</td></tr>
+          <tr><td>R₁점 접선각</td><td>τ₁</td><td class="value" id="out-e-tau1">-</td></tr>
+          <tr><td>R₂점 접선각</td><td>τ₂</td><td class="value" id="out-e-tau2">-</td></tr>
+          <tr><td>회전각</td><td>Δτ = τ₂ − τ₁</td><td class="value" id="out-e-dtau">-</td></tr>
+          <tr><td>두 원 중심간 거리</td><td>D</td><td class="value" id="out-e-D">-</td></tr>
+          <tr><td>내면 거리</td><td>R₁ − R₂</td><td class="value" id="out-e-diff">-</td></tr>
+          <tr class="highlight-row"><td><strong>이정량</strong></td><td><strong>f = (R₁−R₂) − D</strong></td><td class="value" id="out-e-f">-</td></tr>
+        </table>
+        <div class="note">
+          <strong>원리:</strong> 가상 클로소이드(A²=R·L)를 L_L ~ L_S 구간에서 사용.
+          L_L 위치에서 큰 원(R₁)과 접하고, L_S 위치에서 작은 원(R₂)과 접함.
+          두 원 중심의 기하학적 위치 관계로 이정량 f 산정.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>설계기준 검토 — 계란형</h2>
+        <div id="checks-e"></div>
+        <div class="note" id="overall-note-e" style="display:none;"></div>
+      </div>
     </div>
 
-    <div id="group-a2" class="input-group">
-        <label id="label-a2" for="val-a2">파라미터 A2</label>
-        <div class="input-wrapper"><input type="number" id="val-a2" step="any"></div>
+    <div>
+      <div class="card">
+        <h2>계란형 클로소이드 기하도</h2>
+        <div class="diagram-wrap">
+          <svg id="diagram-e" viewBox="0 0 420 340" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="legend">
+          <span><span class="dot" style="background:#a0aec0;"></span>큰 원 R₁</span>
+          <span><span class="dot" style="background:#3182ce;"></span>작은 원 R₂</span>
+          <span><span class="dot" style="background:#e53e3e;"></span>클로소이드 구간</span>
+          <span><span class="dot" style="background:#c05621;"></span>이정량 f</span>
+        </div>
+        <div class="note" style="margin-top:10px;">
+          P₁ = 큰 원 접속점 (R₁↔클로소이드) · P₂ = 작은 원 접속점 (클로소이드↔R₂) · O₁, O₂ = 두 원 중심
+        </div>
+      </div>
     </div>
-
-    <button onclick="calculate()">정밀 계산 실행</button>
-
-    <div id="result-box" class="result-box"></div>
+  </div>
 </div>
 
 <script>
-    // 선형 타입 변경 시 입력창 동적 표시
-    function changeType() {
-        const type = document.getElementById('curveType').value;
-        const gR1 = document.getElementById('group-r1');
-        const gA1 = document.getElementById('group-a1');
-        const gR2 = document.getElementById('group-r2');
-        const gA2 = document.getElementById('group-a2');
-        
-        const lR1 = document.getElementById('label-r1');
-        const lA1 = document.getElementById('label-a1');
-
-        document.getElementById('result-box').style.display = 'none';
-
-        if (type === 'basic') {
-            gR1.classList.add('active'); gA1.classList.add('active');
-            gR2.classList.remove('active'); gA2.classList.remove('active');
-            lR1.innerText = "곡선반경 (R)";
-            lA1.innerText = "파라미터 (A)";
-        } else if (type === 's_shape') {
-            gR1.classList.add('active'); gA1.classList.add('active');
-            gR2.classList.add('active'); gA2.classList.add('active');
-            lR1.innerText = "곡선반경 1 (R1)";
-            lA1.innerText = "파라미터 1 (A1)";
-        } else if (type === 'egg') {
-            gR1.classList.add('active'); gR2.classList.add('active');
-            gA1.classList.add('active'); gA2.classList.remove('active');
-            lR1.innerText = "곡선반경 1 (R1)";
-            lA1.innerText = "공통 파라미터 (A)";
-        }
+// =========================================================================
+// 공통 수학
+// =========================================================================
+function clothoidXY(L, tau) {
+  let X = 0, Y = 0;
+  let factX = 1, factY = 1;
+  for (let n = 0; n <= 10; n++) {
+    if (n > 0) {
+      factX = factX * (2*n-1) * (2*n);
+      factY = factY * (2*n) * (2*n+1);
+    } else {
+      factY = 1;
     }
+    const sign = (n % 2 === 0) ? 1 : -1;
+    X += sign * Math.pow(tau, 2*n) / ((4*n+1) * factX);
+    Y += sign * Math.pow(tau, 2*n+1) / ((4*n+3) * factY);
+  }
+  return { X: L * X, Y: L * Y };
+}
 
-    // 기본 클로소이드 수식 모듈
-    function calcBasicInfo(R, A) {
-        const L = (A * A) / R;
-        const term1_f = Math.pow(L, 2) / (24 * R);
-        const term2_f = Math.pow(L, 4) / (2688 * Math.pow(R, 3));
-        const f = term1_f - term2_f;
-        const term1_k = L / 2;
-        const term2_k = Math.pow(L, 3) / (240 * Math.pow(R, 2));
-        const k = term1_k - term2_k;
-        return { L, f, k };
+function radToDMS(rad) {
+  const deg = rad * 180 / Math.PI;
+  const sign = deg < 0 ? '-' : '';
+  const ad = Math.abs(deg);
+  const d = Math.floor(ad);
+  const mfull = (ad - d) * 60;
+  const m = Math.floor(mfull);
+  const s = (mfull - m) * 60;
+  return sign + d + '°' + String(m).padStart(2, '0') + "'" + s.toFixed(1) + '"';
+}
+
+const Lmin_table = { 120: 70, 110: 65, 100: 60, 80: 50, 70: 40, 60: 35, 50: 30, 40: 25, 30: 20 };
+
+function computeSide(R, A) {
+  const L = A*A / R;
+  const tau = L / (2*R);
+  const {X, Y} = clothoidXY(L, tau);
+  const dR = Y - R*(1 - Math.cos(tau));
+  const k = X - R*Math.sin(tau);
+  return { R, A, L, tau, X, Y, dR, k };
+}
+
+function fixedNum(v, d) { return isFinite(v) ? v.toFixed(d) : '-'; }
+
+function renderChecks(containerId, noteId, checks) {
+  const html = checks.map(c => `
+    <div class="check-item">
+      <div style="flex:1;">
+        <div class="check-label">${c.label}</div>
+        <div class="check-detail">${c.detail} — ${c.msg}</div>
+      </div>
+      <span class="badge ${c.ok ? 'pass' : 'fail'}">${c.ok ? 'OK' : 'NG'}</span>
+    </div>
+  `).join('');
+  document.getElementById(containerId).innerHTML = html;
+  const allOk = checks.every(c => c.ok);
+  const note = document.getElementById(noteId);
+  note.style.display = 'block';
+  if (allOk) {
+    note.style.background = '#f0fff4';
+    note.style.borderLeftColor = '#38a169';
+    note.innerHTML = '<strong style="color:#22543d;">✓ 전체 기준 만족</strong>';
+  } else {
+    note.style.background = '#fff5f5';
+    note.style.borderLeftColor = '#e53e3e';
+    const ng = checks.filter(c => !c.ok).map(c => c.label).join(', ');
+    note.innerHTML = '<strong style="color:#822727;">⚠ 조정 필요</strong> — 미충족: ' + ng;
+  }
+}
+
+// =========================================================================
+// 탭 전환
+// =========================================================================
+function showTab(id) {
+  document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+  document.getElementById('tab-' + id).style.display = 'block';
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tabbtn-' + id).classList.add('active');
+  if (id === 'basic') computeBasic();
+  if (id === 's') computeS();
+  if (id === 'egg') computeEgg();
+}
+
+// =========================================================================
+// 기본형
+// =========================================================================
+let mode = 'forward';
+function setMode(m) {
+  mode = m;
+  document.getElementById('mode-forward').classList.toggle('active', m === 'forward');
+  document.getElementById('mode-inverse').classList.toggle('active', m === 'inverse');
+  document.getElementById('row-A').style.display = m === 'forward' ? 'grid' : 'none';
+  document.getElementById('row-dR').style.display = m === 'inverse' ? 'grid' : 'none';
+  computeBasic();
+}
+
+function computeBasic() {
+  const R = parseFloat(document.getElementById('R').value);
+  const V = parseFloat(document.getElementById('V').value);
+  let A;
+  if (mode === 'forward') {
+    A = parseFloat(document.getElementById('A').value);
+  } else {
+    const dR_target = parseFloat(document.getElementById('dR_in').value);
+    if (!isFinite(dR_target) || dR_target <= 0 || !isFinite(R) || R <= 0) return;
+    A = Math.pow(24 * R*R*R * dR_target, 0.25);
+    for (let i = 0; i < 15; i++) {
+      const s = computeSide(R, A);
+      if (Math.abs(s.dR - dR_target) < 1e-8) break;
+      A = A * Math.pow(dR_target / s.dR, 0.25);
     }
+    document.getElementById('A').value = A.toFixed(2);
+  }
+  if (!isFinite(A) || !isFinite(R) || R <= 0 || A <= 0) return;
+  const s = computeSide(R, A);
 
-    // 결과 HTML 생성 헬퍼
-    function buildResultHTML(title, f, L, k) {
-        return `
-            <div class="result-section">
-                ${title ? `<div class="section-title">${title}</div>` : ''}
-                <div class="result-item">
-                    <span class="result-label">이정량 (f)</span>
-                    <span class="result-value precision-value">${f.toFixed(12)} m</span>
-                </div>
-                <div class="result-item">
-                    <span class="result-label">완화곡선 길이 (L)</span>
-                    <span class="result-value">${L.toFixed(4)} m</span>
-                </div>
-                ${k !== null ? `
-                <div class="result-item">
-                    <span class="result-label">접선장 보정량 (k)</span>
-                    <span class="result-value">${k.toFixed(4)} m</span>
-                </div>` : ''}
-            </div>
-        `;
-    }
+  document.getElementById('out-A').textContent   = s.A.toFixed(2) + ' m';
+  document.getElementById('out-R').textContent   = s.R.toFixed(2) + ' m';
+  document.getElementById('out-L').textContent   = s.L.toFixed(3) + ' m';
+  document.getElementById('out-tau').textContent = (s.tau*180/Math.PI).toFixed(4) + '°  (' + radToDMS(s.tau) + ')';
+  document.getElementById('out-X').textContent   = s.X.toFixed(3) + ' m';
+  document.getElementById('out-Y').textContent   = s.Y.toFixed(3) + ' m';
+  document.getElementById('out-dR').textContent  = s.dR.toFixed(12) + ' m';
+  document.getElementById('out-k').textContent   = s.k.toFixed(3) + ' m';
 
-    function calculate() {
-        const type = document.getElementById('curveType').value;
-        const R1 = parseFloat(document.getElementById('val-r1').value);
-        const A1 = parseFloat(document.getElementById('val-a1').value);
-        const R2 = parseFloat(document.getElementById('val-r2').value);
-        const A2 = parseFloat(document.getElementById('val-a2').value);
-        const resultBox = document.getElementById('result-box');
-        
-        let htmlContent = "";
+  runChecksBasic(s, V);
+  drawBasicDiagram(s);
+}
 
-        if (type === 'basic') {
-            if (isNaN(R1) || isNaN(A1)) return alert("값을 모두 입력하세요.");
-            const res = calcBasicInfo(R1, A1);
-            htmlContent = buildResultHTML(null, res.f, res.L, res.k);
-            
-        } else if (type === 's_shape') {
-            if (isNaN(R1) || isNaN(A1) || isNaN(R2) || isNaN(A2)) return alert("값을 모두 입력하세요.");
-            const res1 = calcBasicInfo(R1, A1);
-            const res2 = calcBasicInfo(R2, A2);
-            htmlContent = buildResultHTML("▶ 곡선 1 (R1) 구간", res1.f, res1.L, res1.k) + 
-                          buildResultHTML("▶ 곡선 2 (R2) 구간", res2.f, res2.L, res2.k);
+function runChecksBasic(s, V) {
+  const {R, A, L, tau, dR} = s;
+  const Amin = R/3, Amax = R;
+  const tauLimit = (29 + 6/60) * Math.PI/180;
+  const Lmin = Lmin_table[V] ?? 60;
+  const checks = [
+    { label: 'A 범위 (R/3 ≤ A ≤ R)',
+      detail: `${Amin.toFixed(1)} ≤ A=${A.toFixed(1)} ≤ ${Amax.toFixed(1)}`,
+      ok: (A >= Amin && A <= Amax),
+      msg: A < Amin ? 'A 과소' : A > Amax ? 'A 과대' : '적정' },
+    { label: '최소 이정량 (ΔR ≥ 0.20 m)',
+      detail: `ΔR = ${dR.toFixed(3)} m`,
+      ok: dR >= 0.2,
+      msg: dR >= 0.2 ? '적정' : '이정량 부족' },
+    { label: "접선각 (τ ≤ 29°06′)",
+      detail: `τ = ${(tau*180/Math.PI).toFixed(3)}°`,
+      ok: tau <= tauLimit,
+      msg: tau <= tauLimit ? '적정' : 'τ 과대' },
+    { label: `최소 완화곡선 길이 (V=${V}: L ≥ ${Lmin}m)`,
+      detail: `L = ${L.toFixed(2)} m`,
+      ok: L >= Lmin,
+      msg: L >= Lmin ? '적정' : 'L 부족' }
+  ];
+  renderChecks('checks', 'overall-note', checks);
+}
 
-        } else if (type === 'egg') {
-            if (isNaN(R1) || isNaN(R2) || isNaN(A1)) return alert("값을 모두 입력하세요.");
-            if (R1 === R2) return alert("계란형은 R1과 R2가 달라야 합니다.");
-            
-            // 계란형 클로소이드 곡률차 계산
-            const deltaCurv = Math.abs((1 / R1) - (1 / R2));
-            const L = (A1 * A1) * deltaCurv;
-            
-            // 계란형 이정량: f = L^2 / 24 * (1/R1 - 1/R2)
-            const f = (Math.pow(L, 2) / 24) * deltaCurv;
-            
-            htmlContent = buildResultHTML(null, f, L, null);
-        }
+function drawBasicDiagram(s) {
+  const {R, A, L, tau, dR} = s;
+  const svg = document.getElementById('diagram');
+  const W = 420, H = 320;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
 
-        resultBox.innerHTML = htmlContent;
-        resultBox.style.display = 'block';
-    }
+  const nSpiral = 48;
+  const spiralPts = [];
+  for (let i = 0; i <= nSpiral; i++) {
+    const ell = L * i/nSpiral;
+    const t = ell*ell / (2*A*A);
+    const p = clothoidXY(ell, t);
+    spiralPts.push({x: p.X, y: p.Y});
+  }
+  const SC = spiralPts[nSpiral];
+  const Oc = {x: SC.x - R*Math.sin(tau), y: SC.y + R*Math.cos(tau)};
+  const Oc_orig = {x: Oc.x, y: R};
 
-    // 초기화
-    changeType();
+  const arcPts = [];
+  const arcSpan = 30 * Math.PI/180;
+  const nArc = 40;
+  for (let i = 0; i <= nArc; i++) {
+    const phi = tau + arcSpan * i/nArc;
+    arcPts.push({ x: Oc.x + R*Math.sin(phi), y: Oc.y - R*Math.cos(phi) });
+  }
+  const straightExtent = Math.max(L * 0.4, 20);
+  const straightStart = {x: -straightExtent, y: 0};
+
+  let minX = straightStart.x, maxX = 0, minY = 0, maxY = 0;
+  const allPts = [straightStart, ...spiralPts, ...arcPts, Oc, Oc_orig];
+  for (const p of allPts) {
+    minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+    minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+  }
+  const padX = 20, padY = 25, margin = 30;
+  const realW = (maxX - minX) + 2*padX;
+  const realH = (maxY - minY) + 2*padY;
+  const scale = Math.min((W - 2*margin)/realW, (H - 2*margin)/realH);
+  const T = p => ({
+    sx: margin + padX*scale + (p.x - minX)*scale,
+    sy: H - margin - padY*scale - (p.y - minY)*scale
+  });
+
+  let out = '';
+  const s1 = T(straightStart), s2 = T({x: maxX, y: 0});
+  out += `<line x1="${s1.sx}" y1="${s1.sy}" x2="${s2.sx}" y2="${s2.sy}" stroke="#cbd5e0" stroke-width="1" stroke-dasharray="3,3"/>`;
+  const tsT = T({x:0,y:0});
+  out += `<line x1="${s1.sx}" y1="${s1.sy}" x2="${tsT.sx}" y2="${tsT.sy}" stroke="#2d3748" stroke-width="2.5"/>`;
+
+  const OcOrigT = T(Oc_orig), OcT = T(Oc);
+  const rScaled = R * scale;
+  out += `<circle cx="${OcOrigT.sx}" cy="${OcOrigT.sy}" r="${rScaled}" fill="none" stroke="#a0aec0" stroke-width="1" stroke-dasharray="4,3" opacity="0.55"/>`;
+  out += `<circle cx="${OcT.sx}" cy="${OcT.sy}" r="${rScaled}" fill="none" stroke="#3182ce" stroke-width="1" opacity="0.18"/>`;
+
+  const arcPath = arcPts.map((p,i)=>{const t=T(p); return (i===0?'M':'L')+t.sx.toFixed(2)+','+t.sy.toFixed(2);}).join(' ');
+  out += `<path d="${arcPath}" stroke="#3182ce" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+  const spPath = spiralPts.map((p,i)=>{const t=T(p); return (i===0?'M':'L')+t.sx.toFixed(2)+','+t.sy.toFixed(2);}).join(' ');
+  out += `<path d="${spPath}" stroke="#e53e3e" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+
+  out += `<line x1="${OcT.sx}" y1="${OcT.sy}" x2="${OcOrigT.sx}" y2="${OcOrigT.sy}" stroke="#c05621" stroke-width="2.5"/>`;
+  out += `<line x1="${OcT.sx-4}" y1="${OcT.sy}" x2="${OcT.sx+4}" y2="${OcT.sy}" stroke="#c05621" stroke-width="2"/>`;
+  out += `<line x1="${OcOrigT.sx-4}" y1="${OcOrigT.sy}" x2="${OcOrigT.sx+4}" y2="${OcOrigT.sy}" stroke="#c05621" stroke-width="2"/>`;
+  out += `<text x="${OcT.sx+7}" y="${(OcT.sy+OcOrigT.sy)/2+4}" font-size="11" fill="#c05621" font-weight="700">ΔR=${dR.toFixed(3)}m</text>`;
+
+  const mark = (p, color, label, dx, dy) => {
+    const t = T(p);
+    out += `<circle cx="${t.sx}" cy="${t.sy}" r="3.8" fill="${color}" stroke="white" stroke-width="1.5"/>`;
+    if (label) out += `<text x="${t.sx+(dx||5)}" y="${t.sy+(dy||-5)}" font-size="11.5" fill="${color}" font-weight="700">${label}</text>`;
+  };
+  mark({x:0,y:0}, '#2d3748', 'TS', 5, -6);
+  mark(SC, '#c53030', 'SC', 6, 15);
+  mark(Oc, '#2b6cb0', "O'", 6, 4);
+  mark(Oc_orig, '#718096', 'O', -14, -5);
+
+  out += `<g>
+    <rect x="${W-130}" y="8" width="122" height="72" rx="4" fill="white" stroke="#e2e8f0"/>
+    <text x="${W-124}" y="22" font-size="11" fill="#1a365d" font-weight="700">A = ${A.toFixed(1)} m</text>
+    <text x="${W-124}" y="36" font-size="11" fill="#1a365d" font-weight="700">R = ${R.toFixed(1)} m</text>
+    <text x="${W-124}" y="50" font-size="11" fill="#c05621" font-weight="700">ΔR = ${dR.toFixed(3)} m</text>
+    <text x="${W-124}" y="64" font-size="11" fill="#2d3748">τ = ${(tau*180/Math.PI).toFixed(2)}°</text>
+    <text x="${W-124}" y="76" font-size="10" fill="#718096">L = ${L.toFixed(2)} m</text>
+  </g>`;
+  svg.innerHTML = out;
+}
+
+// =========================================================================
+// S형
+// =========================================================================
+function computeS() {
+  const V = parseFloat(document.getElementById('V-s').value);
+  const R1 = parseFloat(document.getElementById('R1-s').value);
+  const A1 = parseFloat(document.getElementById('A1-s').value);
+  const R2 = parseFloat(document.getElementById('R2-s').value);
+  const A2 = parseFloat(document.getElementById('A2-s').value);
+  if (!isFinite(R1)||!isFinite(R2)||!isFinite(A1)||!isFinite(A2)||R1<=0||R2<=0||A1<=0||A2<=0) return;
+
+  const s1 = computeSide(R1, A1);
+  const s2 = computeSide(R2, A2);
+
+  // 출력
+  document.getElementById('out-s-A1').textContent = s1.A.toFixed(2) + ' m';
+  document.getElementById('out-s-R1').textContent = s1.R.toFixed(2) + ' m';
+  document.getElementById('out-s-L1').textContent = s1.L.toFixed(3) + ' m';
+  document.getElementById('out-s-tau1').textContent = (s1.tau*180/Math.PI).toFixed(3) + '°';
+  document.getElementById('out-s-X1').textContent = s1.X.toFixed(3) + ' m';
+  document.getElementById('out-s-Y1').textContent = s1.Y.toFixed(3) + ' m';
+  document.getElementById('out-s-dR1').textContent = s1.dR.toFixed(12) + ' m';
+  document.getElementById('out-s-k1').textContent = s1.k.toFixed(3) + ' m';
+
+  document.getElementById('out-s-A2').textContent = s2.A.toFixed(2) + ' m';
+  document.getElementById('out-s-R2').textContent = s2.R.toFixed(2) + ' m';
+  document.getElementById('out-s-L2').textContent = s2.L.toFixed(3) + ' m';
+  document.getElementById('out-s-tau2').textContent = (s2.tau*180/Math.PI).toFixed(3) + '°';
+  document.getElementById('out-s-X2').textContent = s2.X.toFixed(3) + ' m';
+  document.getElementById('out-s-Y2').textContent = s2.Y.toFixed(3) + ' m';
+  document.getElementById('out-s-dR2').textContent = s2.dR.toFixed(12) + ' m';
+  document.getElementById('out-s-k2').textContent = s2.k.toFixed(3) + ' m';
+
+  // 두 원 중심 거리: IP를 원점, 공통접선 +x.
+  // 제2측(우측): O₂ = (X₂ - R₂sinτ₂, Y₂ + R₂cosτ₂)
+  // 제1측(좌측, 반대방향): O₁ = (-(X₁ - R₁sinτ₁), -(Y₁ + R₁cosτ₁))
+  const O2 = { x: s2.X - R2*Math.sin(s2.tau), y: s2.Y + R2*Math.cos(s2.tau) };
+  const O1 = { x: -(s1.X - R1*Math.sin(s1.tau)), y: -(s1.Y + R1*Math.cos(s1.tau)) };
+  const D = Math.hypot(O2.x - O1.x, O2.y - O1.y);
+
+  document.getElementById('out-s-dist').textContent = D.toFixed(6) + ' m';
+  document.getElementById('out-s-rsum').textContent = (R1 + R2).toFixed(3) + ' m';
+  const shiftSum = D - (R1 + R2);
+  document.getElementById('out-s-shiftSum').textContent = shiftSum.toFixed(12) + ' m';
+  document.getElementById('out-s-shiftAdd').textContent = (s1.dR + s2.dR).toFixed(12) + ' m';
+  const ratio = A1 / A2;
+  document.getElementById('out-s-ratio').textContent = ratio.toFixed(3);
+  document.getElementById('out-s-Lsum').textContent = (s1.L + s2.L).toFixed(3) + ' m';
+
+  runChecksS(s1, s2, ratio, V);
+  drawSDiagram(s1, s2, O1, O2);
+}
+
+function runChecksS(s1, s2, ratio, V) {
+  const tauLimit = (29 + 6/60) * Math.PI/180;
+  const Lmin = Lmin_table[V] ?? 60;
+  const checks = [];
+
+  // A₁/A₂ 비율 (0.5 ~ 2.0 권장, 1.0 최적)
+  const r = Math.max(ratio, 1/ratio); // 큰 쪽/작은 쪽
+  checks.push({
+    label: 'A 비율 (A_큰/A_작 ≤ 2.0)',
+    detail: `A₁/A₂ = ${ratio.toFixed(3)}, max(A₁,A₂)/min(A₁,A₂) = ${r.toFixed(3)}`,
+    ok: r <= 2.0,
+    msg: r <= 1.5 ? '최적' : r <= 2.0 ? '적정' : '비율 과대 → 선형 부자연스러움'
+  });
+
+  // 제1측
+  checks.push({
+    label: '제1측 A₁ 범위 (R₁/3 ≤ A₁ ≤ R₁)',
+    detail: `${(s1.R/3).toFixed(1)} ≤ ${s1.A.toFixed(1)} ≤ ${s1.R.toFixed(1)}`,
+    ok: (s1.A >= s1.R/3 && s1.A <= s1.R),
+    msg: '—'
+  });
+  checks.push({
+    label: '제1측 ΔR₁ ≥ 0.20 m',
+    detail: `ΔR₁ = ${s1.dR.toFixed(3)} m`,
+    ok: s1.dR >= 0.2,
+    msg: s1.dR >= 0.2 ? '적정' : 'ΔR₁ 부족'
+  });
+  checks.push({
+    label: `제1측 L₁ ≥ ${Lmin} m`,
+    detail: `L₁ = ${s1.L.toFixed(2)} m`,
+    ok: s1.L >= Lmin,
+    msg: s1.L >= Lmin ? '적정' : 'L₁ 부족'
+  });
+  checks.push({
+    label: "제1측 τ₁ ≤ 29°06′",
+    detail: `τ₁ = ${(s1.tau*180/Math.PI).toFixed(3)}°`,
+    ok: s1.tau <= tauLimit,
+    msg: '—'
+  });
+
+  // 제2측
+  checks.push({
+    label: '제2측 A₂ 범위 (R₂/3 ≤ A₂ ≤ R₂)',
+    detail: `${(s2.R/3).toFixed(1)} ≤ ${s2.A.toFixed(1)} ≤ ${s2.R.toFixed(1)}`,
+    ok: (s2.A >= s2.R/3 && s2.A <= s2.R),
+    msg: '—'
+  });
+  checks.push({
+    label: '제2측 ΔR₂ ≥ 0.20 m',
+    detail: `ΔR₂ = ${s2.dR.toFixed(3)} m`,
+    ok: s2.dR >= 0.2,
+    msg: s2.dR >= 0.2 ? '적정' : 'ΔR₂ 부족'
+  });
+  checks.push({
+    label: `제2측 L₂ ≥ ${Lmin} m`,
+    detail: `L₂ = ${s2.L.toFixed(2)} m`,
+    ok: s2.L >= Lmin,
+    msg: s2.L >= Lmin ? '적정' : 'L₂ 부족'
+  });
+  checks.push({
+    label: "제2측 τ₂ ≤ 29°06′",
+    detail: `τ₂ = ${(s2.tau*180/Math.PI).toFixed(3)}°`,
+    ok: s2.tau <= tauLimit,
+    msg: '—'
+  });
+
+  renderChecks('checks-s', 'overall-note-s', checks);
+}
+
+function drawSDiagram(s1, s2, O1, O2) {
+  const svg = document.getElementById('diagram-s');
+  const W = 420, H = 320;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+  // 제2측 (우측, 표준 클로소이드)
+  const N = 40;
+  const c2 = [];
+  for (let i = 0; i <= N; i++) {
+    const ell = s2.L * i/N;
+    const t = ell*ell / (2*s2.A*s2.A);
+    const p = clothoidXY(ell, t);
+    c2.push({x: p.X, y: p.Y});
+  }
+  // 제1측 (좌측, 원점 대칭)
+  const c1 = [];
+  for (let i = 0; i <= N; i++) {
+    const ell = s1.L * i/N;
+    const t = ell*ell / (2*s1.A*s1.A);
+    const p = clothoidXY(ell, t);
+    c1.push({x: -p.X, y: -p.Y});
+  }
+
+  // 원호 (각 원곡선 일부)
+  const arcSpan = 25 * Math.PI/180;
+  const arc1 = [];
+  for (let i = 0; i <= N; i++) {
+    const phi = s1.tau + arcSpan * i/N;
+    arc1.push({ x: -(O1Calc_x(s1) - s1.R * Math.sin(phi)), y: -(O1Calc_y(s1) - s1.R * Math.cos(phi)) });
+  }
+  // 간단화: 원호는 중심에서 그린다. 1측 중심 O1, 2측 중심 O2 (실좌표)
+  // 제1측 원호: SC₁ (= (-s1.X, -s1.Y))에서 접선 역방향, O1 중심에서 회전
+  // 제2측 원호: SC₂ (= (s2.X, s2.Y))에서 접선 정방향, O2 중심에서 회전
+
+  // 단순 접근: 원을 완전히 그리고 특정 각도 범위만 진하게 — 여기선 각각 원 전체 그림
+  let minX=0,maxX=0,minY=0,maxY=0;
+  const allPts = [...c1, ...c2, O1, O2, {x:0,y:0}];
+  for (const p of allPts) {
+    minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+    minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+  }
+  // 원 경계 고려
+  minX = Math.min(minX, O1.x - s1.R, O2.x - s2.R);
+  maxX = Math.max(maxX, O1.x + s1.R, O2.x + s2.R);
+  minY = Math.min(minY, O1.y - s1.R, O2.y - s2.R);
+  maxY = Math.max(maxY, O1.y + s1.R, O2.y + s2.R);
+
+  const padX=15, padY=15, margin=25;
+  const realW = (maxX-minX)+2*padX, realH = (maxY-minY)+2*padY;
+  const scale = Math.min((W-2*margin)/realW, (H-2*margin)/realH);
+  const T = p => ({
+    sx: margin + padX*scale + (p.x-minX)*scale,
+    sy: H - margin - padY*scale - (p.y-minY)*scale
+  });
+
+  let out = '';
+  // 공통접선 (IP 기준 수평선)
+  const tx1 = T({x: minX, y:0}), tx2 = T({x: maxX, y:0});
+  out += `<line x1="${tx1.sx}" y1="${tx1.sy}" x2="${tx2.sx}" y2="${tx2.sy}" stroke="#cbd5e0" stroke-width="1" stroke-dasharray="3,3"/>`;
+
+  // 원 전체 (연하게)
+  const O1T = T(O1), O2T = T(O2);
+  out += `<circle cx="${O1T.sx}" cy="${O1T.sy}" r="${s1.R*scale}" fill="none" stroke="#9b2c2c" stroke-width="1" opacity="0.18"/>`;
+  out += `<circle cx="${O2T.sx}" cy="${O2T.sy}" r="${s2.R*scale}" fill="none" stroke="#2c5282" stroke-width="1" opacity="0.18"/>`;
+
+  // 원호 진하게 (SC 근처)
+  // 제1측: SC₁ = (-s1.X, -s1.Y), 원의 방향 O1→SC1, 접선각 180+s1.tau (원점대칭)
+  const sc1 = {x: -s1.X, y: -s1.Y};
+  const phi1Start = Math.atan2(sc1.y - O1.y, sc1.x - O1.x);
+  const arcPhiSpan = 35 * Math.PI/180;
+  const phi1End = phi1Start - arcPhiSpan; // 원 반대방향 연장
+  const nA = 30;
+  const arc1Pts = [];
+  for (let i = 0; i <= nA; i++) {
+    const phi = phi1Start + (phi1End - phi1Start) * i/nA;
+    arc1Pts.push({x: O1.x + s1.R*Math.cos(phi), y: O1.y + s1.R*Math.sin(phi)});
+  }
+  const arc1Path = arc1Pts.map((p,i)=>{const t=T(p); return (i===0?'M':'L')+t.sx.toFixed(2)+','+t.sy.toFixed(2);}).join(' ');
+  out += `<path d="${arc1Path}" stroke="#9b2c2c" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+
+  // 제2측: SC₂ = (s2.X, s2.Y)
+  const sc2 = {x: s2.X, y: s2.Y};
+  const phi2Start = Math.atan2(sc2.y - O2.y, sc2.x - O2.x);
+  const phi2End = phi2Start + arcPhiSpan;
+  const arc2Pts = [];
+  for (let i = 0; i <= nA; i++) {
+    const phi = phi2Start + (phi2End - phi2Start) * i/nA;
+    arc2Pts.push({x: O2.x + s2.R*Math.cos(phi), y: O2.y + s2.R*Math.sin(phi)});
+  }
+  const arc2Path = arc2Pts.map((p,i)=>{const t=T(p); return (i===0?'M':'L')+t.sx.toFixed(2)+','+t.sy.toFixed(2);}).join(' ');
+  out += `<path d="${arc2Path}" stroke="#2c5282" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+
+  // 클로소이드 두 측
+  const p1Path = c1.map((p,i)=>{const t=T(p); return (i===0?'M':'L')+t.sx.toFixed(2)+','+t.sy.toFixed(2);}).join(' ');
+  out += `<path d="${p1Path}" stroke="#e53e3e" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+  const p2Path = c2.map((p,i)=>{const t=T(p); return (i===0?'M':'L')+t.sx.toFixed(2)+','+t.sy.toFixed(2);}).join(' ');
+  out += `<path d="${p2Path}" stroke="#e53e3e" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+
+  // 점 마킹
+  const mark = (p, color, label, dx, dy) => {
+    const t = T(p);
+    out += `<circle cx="${t.sx}" cy="${t.sy}" r="3.6" fill="${color}" stroke="white" stroke-width="1.3"/>`;
+    if (label) out += `<text x="${t.sx+(dx||5)}" y="${t.sy+(dy||-5)}" font-size="11" fill="${color}" font-weight="700">${label}</text>`;
+  };
+  mark({x:0,y:0}, '#2d3748', 'IP', 5, -6);
+  mark(sc1, '#9b2c2c', 'CS₁', -22, 5);
+  mark(sc2, '#2c5282', 'SC₂', 6, 14);
+  mark(O1, '#9b2c2c', 'O₁', 6, -4);
+  mark(O2, '#2c5282', 'O₂', 6, -4);
+
+  // 상단 요약
+  out += `<g>
+    <rect x="8" y="8" width="150" height="76" rx="4" fill="white" stroke="#e2e8f0"/>
+    <text x="14" y="22" font-size="10.5" fill="#9b2c2c" font-weight="700">R₁=${s1.R.toFixed(0)}  A₁=${s1.A.toFixed(0)}</text>
+    <text x="14" y="36" font-size="10.5" fill="#9b2c2c">ΔR₁=${s1.dR.toFixed(3)}m</text>
+    <text x="14" y="52" font-size="10.5" fill="#2c5282" font-weight="700">R₂=${s2.R.toFixed(0)}  A₂=${s2.A.toFixed(0)}</text>
+    <text x="14" y="66" font-size="10.5" fill="#2c5282">ΔR₂=${s2.dR.toFixed(3)}m</text>
+    <text x="14" y="80" font-size="10" fill="#718096">A₁/A₂=${(s1.A/s2.A).toFixed(2)}</text>
+  </g>`;
+
+  svg.innerHTML = out;
+}
+function O1Calc_x(s1){return s1.X - s1.R*Math.sin(s1.tau);}
+function O1Calc_y(s1){return s1.Y + s1.R*Math.cos(s1.tau);}
+
+// =========================================================================
+// 계란형 (난형)
+// =========================================================================
+function computeEgg() {
+  const V = parseFloat(document.getElementById('V-e').value);
+  const R1 = parseFloat(document.getElementById('R1-e').value);  // 큰 원
+  const R2 = parseFloat(document.getElementById('R2-e').value);  // 작은 원
+  const A = parseFloat(document.getElementById('A-e').value);
+  if (!isFinite(R1)||!isFinite(R2)||!isFinite(A)||R1<=0||R2<=0||A<=0) return;
+
+  const L1 = A*A/R1;  // 가상 클로소이드에서 R₁에 도달하는 지점 (L_L)
+  const L2 = A*A/R2;  // 가상 클로소이드에서 R₂에 도달하는 지점 (L_S)
+  const L  = L2 - L1; // 실제 사용 클로소이드 길이
+  const tau1 = L1 / (2*R1);
+  const tau2 = L2 / (2*R2);
+  const dtau = tau2 - tau1;
+
+  // 가상 클로소이드 상의 두 접속점 좌표
+  const p1 = clothoidXY(L1, tau1);
+  const p2 = clothoidXY(L2, tau2);
+
+  // 두 원 중심
+  const O1 = { x: p1.X - R1*Math.sin(tau1), y: p1.Y + R1*Math.cos(tau1) };
+  const O2 = { x: p2.X - R2*Math.sin(tau2), y: p2.Y + R2*Math.cos(tau2) };
+  const D = Math.hypot(O2.x - O1.x, O2.y - O1.y);
+  const diff = R1 - R2;
+  const f = diff - D;
+
+  document.getElementById('out-e-A').textContent = A.toFixed(2) + ' m';
+  document.getElementById('out-e-R1').textContent = R1.toFixed(2) + ' m';
+  document.getElementById('out-e-R2').textContent = R2.toFixed(2) + ' m';
+  document.getElementById('out-e-ratio').textContent = (R1/R2).toFixed(3);
+  document.getElementById('out-e-Ls').textContent = L2.toFixed(3) + ' m';
+  document.getElementById('out-e-Ll').textContent = L1.toFixed(3) + ' m';
+  document.getElementById('out-e-L').textContent = L.toFixed(3) + ' m';
+  document.getElementById('out-e-tau1').textContent = (tau1*180/Math.PI).toFixed(3) + '° (' + radToDMS(tau1) + ')';
+  document.getElementById('out-e-tau2').textContent = (tau2*180/Math.PI).toFixed(3) + '° (' + radToDMS(tau2) + ')';
+  document.getElementById('out-e-dtau').textContent = (dtau*180/Math.PI).toFixed(3) + '° (' + radToDMS(dtau) + ')';
+  document.getElementById('out-e-D').textContent = D.toFixed(3) + ' m';
+  document.getElementById('out-e-diff').textContent = diff.toFixed(3) + ' m';
+  document.getElementById('out-e-f').textContent = f.toFixed(12) + ' m';
+
+  runChecksEgg({R1, R2, A, L1, L2, L, tau1, tau2, D, diff, f}, V);
+  drawEggDiagram({R1, R2, A, L1, L2, tau1, tau2, p1, p2, O1, O2, D, f});
+}
+
+function runChecksEgg(d, V) {
+  const {R1, R2, A, L, tau2, D, diff, f} = d;
+  const Lmin = Lmin_table[V] ?? 60;
+  const tauLimit = (29 + 6/60) * Math.PI/180;
+  const checks = [];
+
+  checks.push({
+    label: 'R 크기 관계 (R₁ > R₂)',
+    detail: `R₁=${R1}, R₂=${R2}`,
+    ok: R1 > R2,
+    msg: R1 > R2 ? '적정' : '큰 원(R₁)이 작은 원(R₂)보다 커야 함'
+  });
+
+  const ratio = R1/R2;
+  checks.push({
+    label: '반경비 (R₁/R₂ ≤ 1.5 권장, 2.0 허용)',
+    detail: `R₁/R₂ = ${ratio.toFixed(3)}`,
+    ok: ratio <= 2.0,
+    msg: ratio <= 1.5 ? '최적' : ratio <= 2.0 ? '허용' : '비율 과대 → 난형 부적합'
+  });
+
+  checks.push({
+    label: '내접 조건 f = (R₁−R₂) − D > 0',
+    detail: `f = ${f.toFixed(3)} m (D=${D.toFixed(3)}, R₁−R₂=${diff.toFixed(3)})`,
+    ok: f > 0,
+    msg: f > 0 ? '내접 성립 (작은 원이 큰 원 내부)' : '내접 불성립 → 기하학적 모순'
+  });
+
+  checks.push({
+    label: `실제 클로소이드 길이 L ≥ ${Lmin} m`,
+    detail: `L = ${L.toFixed(2)} m`,
+    ok: L >= Lmin,
+    msg: L >= Lmin ? '적정' : 'L 부족'
+  });
+
+  checks.push({
+    label: "접선각 τ₂ ≤ 29°06′",
+    detail: `τ₂ = ${(tau2*180/Math.PI).toFixed(3)}°`,
+    ok: tau2 <= tauLimit,
+    msg: tau2 <= tauLimit ? '적정' : 'τ₂ 과대'
+  });
+
+  // A 범위 (작은 원 기준)
+  checks.push({
+    label: 'A 범위 (R₂/3 ≤ A ≤ R₁)',
+    detail: `${(R2/3).toFixed(1)} ≤ ${A.toFixed(1)} ≤ ${R1.toFixed(1)}`,
+    ok: (A >= R2/3 && A <= R1),
+    msg: '—'
+  });
+
+  renderChecks('checks-e', 'overall-note-e', checks);
+}
+
+function drawEggDiagram(d) {
+  const {R1, R2, A, L1, L2, tau1, tau2, p1, p2, O1, O2, f} = d;
+  const svg = document.getElementById('diagram-e');
+  const W = 420, H = 340;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+  // 가상 클로소이드 구간 (L1 ~ L2) 점들
+  const N = 50;
+  const spiralPts = [];
+  for (let i = 0; i <= N; i++) {
+    const ell = L1 + (L2 - L1) * i/N;
+    const t = ell*ell / (2*A*A);
+    const p = clothoidXY(ell, t);
+    spiralPts.push({x: p.X, y: p.Y});
+  }
+
+  // 전체 범위 (두 원 포함)
+  let minX = Math.min(O1.x - R1, O2.x - R2);
+  let maxX = Math.max(O1.x + R1, O2.x + R2);
+  let minY = Math.min(O1.y - R1, O2.y - R2);
+  let maxY = Math.max(O1.y + R1, O2.y + R2);
+
+  const padX=12, padY=12, margin=20;
+  const realW = (maxX-minX)+2*padX, realH = (maxY-minY)+2*padY;
+  const scale = Math.min((W-2*margin)/realW, (H-2*margin)/realH);
+  const T = p => ({
+    sx: margin + padX*scale + (p.x-minX)*scale,
+    sy: H - margin - padY*scale - (p.y-minY)*scale
+  });
+
+  let out = '';
+  const O1T = T(O1), O2T = T(O2);
+
+  // 큰 원 (연한 회색, 안쪽 경로 강조 예정)
+  out += `<circle cx="${O1T.sx}" cy="${O1T.sy}" r="${R1*scale}" fill="none" stroke="#a0aec0" stroke-width="1.4" stroke-dasharray="5,3" opacity="0.7"/>`;
+  // 작은 원 (진한 파랑)
+  out += `<circle cx="${O2T.sx}" cy="${O2T.sy}" r="${R2*scale}" fill="none" stroke="#3182ce" stroke-width="2.2" opacity="0.9"/>`;
+
+  // 큰 원에서 접속점 P1 근처 호 진하게
+  const phi1 = Math.atan2(p1.Y - O1.y, p1.X - O1.x);
+  const arcSpan1 = 40 * Math.PI/180;
+  const arc1Pts = [];
+  for (let i = 0; i <= 30; i++) {
+    const phi = phi1 - arcSpan1 + arcSpan1 * i/30; // P1으로 다가오는 호
+    arc1Pts.push({x: O1.x + R1*Math.cos(phi), y: O1.y + R1*Math.sin(phi)});
+  }
+  const arc1Path = arc1Pts.map((p,i)=>{const t=T(p); return (i===0?'M':'L')+t.sx.toFixed(2)+','+t.sy.toFixed(2);}).join(' ');
+  out += `<path d="${arc1Path}" stroke="#4a5568" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+
+  // 작은 원에서 접속점 P2 근처 호 진하게
+  const phi2 = Math.atan2(p2.Y - O2.y, p2.X - O2.x);
+  const arcSpan2 = 50 * Math.PI/180;
+  const arc2Pts = [];
+  for (let i = 0; i <= 30; i++) {
+    const phi = phi2 + arcSpan2 * i/30;
+    arc2Pts.push({x: O2.x + R2*Math.cos(phi), y: O2.y + R2*Math.sin(phi)});
+  }
+  const arc2Path = arc2Pts.map((p,i)=>{const t=T(p); return (i===0?'M':'L')+t.sx.toFixed(2)+','+t.sy.toFixed(2);}).join(' ');
+  out += `<path d="${arc2Path}" stroke="#2c5282" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+
+  // 클로소이드 구간
+  const spPath = spiralPts.map((p,i)=>{const t=T(p); return (i===0?'M':'L')+t.sx.toFixed(2)+','+t.sy.toFixed(2);}).join(' ');
+  out += `<path d="${spPath}" stroke="#e53e3e" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+
+  // O1-O2 연결선 (거리 D 표시)
+  out += `<line x1="${O1T.sx}" y1="${O1T.sy}" x2="${O2T.sx}" y2="${O2T.sy}" stroke="#c05621" stroke-width="1.8" stroke-dasharray="4,3"/>`;
+  out += `<text x="${(O1T.sx+O2T.sx)/2 + 6}" y="${(O1T.sy+O2T.sy)/2}" font-size="10.5" fill="#c05621" font-weight="700">D=${d.D.toFixed(2)}</text>`;
+
+  // 점 마킹
+  const mark = (p, color, label, dx, dy) => {
+    const t = T(p);
+    out += `<circle cx="${t.sx}" cy="${t.sy}" r="3.8" fill="${color}" stroke="white" stroke-width="1.5"/>`;
+    if (label) out += `<text x="${t.sx+(dx||6)}" y="${t.sy+(dy||-5)}" font-size="11" fill="${color}" font-weight="700">${label}</text>`;
+  };
+  mark({x: p1.X, y: p1.Y}, '#4a5568', 'P₁', 6, -6);
+  mark({x: p2.X, y: p2.Y}, '#2c5282', 'P₂', 6, 14);
+  mark(O1, '#4a5568', 'O₁', 6, -4);
+  mark(O2, '#2c5282', 'O₂', 6, -4);
+
+  // 상단 요약 박스
+  out += `<g>
+    <rect x="${W-160}" y="8" width="152" height="80" rx="4" fill="white" stroke="#e2e8f0"/>
+    <text x="${W-154}" y="22" font-size="11" fill="#4a5568" font-weight="700">R₁ = ${R1.toFixed(0)} m (외)</text>
+    <text x="${W-154}" y="36" font-size="11" fill="#2c5282" font-weight="700">R₂ = ${R2.toFixed(0)} m (내)</text>
+    <text x="${W-154}" y="50" font-size="11" fill="#1a365d">A = ${A.toFixed(0)} m</text>
+    <text x="${W-154}" y="64" font-size="11" fill="#c05621" font-weight="700">f = ${f.toFixed(3)} m</text>
+    <text x="${W-154}" y="78" font-size="10" fill="#718096">L = ${(L2-L1).toFixed(2)} m</text>
+  </g>`;
+
+  svg.innerHTML = out;
+}
+
+// =========================================================================
+// 초기화
+// =========================================================================
+computeBasic();
+computeS();
+computeEgg();
 </script>
 
 </body>
