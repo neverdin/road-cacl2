@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>도로 선형설계 정밀 계산기</title>
+    <title>도로 선형설계 통합 클로소이드 계산기</title>
     <style>
         :root {
-            --primary: #047857;
-            --primary-hover: #065f46;
+            --primary: #0f766e;
+            --primary-hover: #115e59;
             --bg-color: #f8fafc;
             --card-bg: #ffffff;
             --text-main: #1e293b;
@@ -30,7 +30,7 @@
         .calculator-card {
             background-color: var(--card-bg);
             width: 100%;
-            max-width: 480px;
+            max-width: 500px;
             border-radius: 12px;
             box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
             padding: 24px;
@@ -46,18 +46,30 @@
 
         .header h1 {
             font-size: 1.25rem;
-            margin: 0 0 4px 0;
+            margin: 0 0 8px 0;
             color: var(--primary);
         }
 
-        .header p {
-            font-size: 0.875rem;
-            color: var(--text-sub);
-            margin: 0;
+        .type-selector {
+            width: 100%;
+            padding: 10px;
+            font-size: 1rem;
+            border: 1px solid var(--primary);
+            border-radius: 6px;
+            background-color: #f0fdf4;
+            color: var(--primary-hover);
+            font-weight: 600;
+            margin-bottom: 20px;
+            outline: none;
         }
 
         .input-group {
             margin-bottom: 16px;
+            display: none; /* JS로 제어 */
+        }
+
+        .input-group.active {
+            display: block;
         }
 
         .input-group label {
@@ -114,12 +126,27 @@
             display: none;
         }
 
-        .result-item {
-            margin-bottom: 12px;
+        .result-section {
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px dashed var(--border);
         }
 
-        .result-item:last-child {
+        .result-section:last-child {
             margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .section-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .result-item {
+            margin-bottom: 10px;
         }
 
         .result-label {
@@ -143,92 +170,154 @@
             color: #059669;
             font-size: 1.1rem;
         }
-
-        .formula-info {
-            font-size: 0.75rem;
-            color: var(--text-sub);
-            margin-top: 16px;
-            text-align: center;
-        }
     </style>
 </head>
 <body>
 
 <div class="calculator-card">
     <div class="header">
-        <h1>완화곡선 정밀 제원 계산기</h1>
-        <p>파라미터(A) 기준 이정량 산출</p>
+        <h1>통합 클로소이드 계산기</h1>
+        
+        <select id="curveType" class="type-selector" onchange="changeType()">
+            <option value="basic">단일 클로소이드 (Basic)</option>
+            <option value="s_shape">S형 클로소이드 (S-Shape)</option>
+            <option value="egg">계란형 클로소이드 (Egg-Shape)</option>
+        </select>
     </div>
 
-    <div class="input-group">
-        <label for="radius">곡선반경 (R)</label>
-        <div class="input-wrapper">
-            <input type="number" id="radius" step="any" placeholder="예: 300">
-            <span class="unit">m</span>
-        </div>
+    <div id="group-r1" class="input-group active">
+        <label id="label-r1" for="val-r1">곡선반경 R</label>
+        <div class="input-wrapper"><input type="number" id="val-r1" step="any"><span class="unit">m</span></div>
+    </div>
+    
+    <div id="group-a1" class="input-group active">
+        <label id="label-a1" for="val-a1">파라미터 A</label>
+        <div class="input-wrapper"><input type="number" id="val-a1" step="any"></div>
     </div>
 
-    <div class="input-group">
-        <label for="paramA">클로소이드 파라미터 (A)</label>
-        <div class="input-wrapper">
-            <input type="number" id="paramA" step="any" placeholder="예: 100">
-        </div>
+    <div id="group-r2" class="input-group">
+        <label id="label-r2" for="val-r2">곡선반경 R2</label>
+        <div class="input-wrapper"><input type="number" id="val-r2" step="any"><span class="unit">m</span></div>
+    </div>
+
+    <div id="group-a2" class="input-group">
+        <label id="label-a2" for="val-a2">파라미터 A2</label>
+        <div class="input-wrapper"><input type="number" id="val-a2" step="any"></div>
     </div>
 
     <button onclick="calculate()">정밀 계산 실행</button>
 
-    <div id="result-box" class="result-box">
-        <div class="result-item">
-            <span class="result-label">이정량 (f) - 소수점 12자리</span>
-            <span class="result-value precision-value" id="res-f">0.000000000000 m</span>
-        </div>
-        <div class="result-item">
-            <span class="result-label">완화곡선 길이 (L = A²/R)</span>
-            <span class="result-value" id="res-l">0.000 m</span>
-        </div>
-        <div class="result-item">
-            <span class="result-label">접선장 보정량 (k)</span>
-            <span class="result-value" id="res-k">0.000 m</span>
-        </div>
-    </div>
-
-    <div class="formula-info">
-        L = A² / R<br>
-        f ≈ L² / 24R - L⁴ / 2688R³
-    </div>
+    <div id="result-box" class="result-box"></div>
 </div>
 
 <script>
-    function calculate() {
-        const R = parseFloat(document.getElementById('radius').value);
-        const A = parseFloat(document.getElementById('paramA').value);
-        const resultBox = document.getElementById('result-box');
+    // 선형 타입 변경 시 입력창 동적 표시
+    function changeType() {
+        const type = document.getElementById('curveType').value;
+        const gR1 = document.getElementById('group-r1');
+        const gA1 = document.getElementById('group-a1');
+        const gR2 = document.getElementById('group-r2');
+        const gA2 = document.getElementById('group-a2');
+        
+        const lR1 = document.getElementById('label-r1');
+        const lA1 = document.getElementById('label-a1');
 
-        if (isNaN(R) || isNaN(A) || R <= 0 || A <= 0) {
-            alert("R과 A값을 정확히 입력해주세요.");
-            return;
+        document.getElementById('result-box').style.display = 'none';
+
+        if (type === 'basic') {
+            gR1.classList.add('active'); gA1.classList.add('active');
+            gR2.classList.remove('active'); gA2.classList.remove('active');
+            lR1.innerText = "곡선반경 (R)";
+            lA1.innerText = "파라미터 (A)";
+        } else if (type === 's_shape') {
+            gR1.classList.add('active'); gA1.classList.add('active');
+            gR2.classList.add('active'); gA2.classList.add('active');
+            lR1.innerText = "곡선반경 1 (R1)";
+            lA1.innerText = "파라미터 1 (A1)";
+        } else if (type === 'egg') {
+            gR1.classList.add('active'); gR2.classList.add('active');
+            gA1.classList.add('active'); gA2.classList.remove('active');
+            lR1.innerText = "곡선반경 1 (R1)";
+            lA1.innerText = "공통 파라미터 (A)";
         }
+    }
 
-        // 1. A값을 이용한 완화곡선 길이(L) 산출
+    // 기본 클로소이드 수식 모듈
+    function calcBasicInfo(R, A) {
         const L = (A * A) / R;
-
-        // 2. 이정량(f) 고정밀 계산 (2항까지 적용)
         const term1_f = Math.pow(L, 2) / (24 * R);
         const term2_f = Math.pow(L, 4) / (2688 * Math.pow(R, 3));
         const f = term1_f - term2_f;
-
-        // 3. 접선장 보정량(k) 계산
         const term1_k = L / 2;
         const term2_k = Math.pow(L, 3) / (240 * Math.pow(R, 2));
         const k = term1_k - term2_k;
+        return { L, f, k };
+    }
 
-        // 결과 출력
-        document.getElementById('res-f').innerText = f.toFixed(12) + " m";
-        document.getElementById('res-l').innerText = L.toFixed(4) + " m";
-        document.getElementById('res-k').innerText = k.toFixed(4) + " m";
+    // 결과 HTML 생성 헬퍼
+    function buildResultHTML(title, f, L, k) {
+        return `
+            <div class="result-section">
+                ${title ? `<div class="section-title">${title}</div>` : ''}
+                <div class="result-item">
+                    <span class="result-label">이정량 (f)</span>
+                    <span class="result-value precision-value">${f.toFixed(12)} m</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">완화곡선 길이 (L)</span>
+                    <span class="result-value">${L.toFixed(4)} m</span>
+                </div>
+                ${k !== null ? `
+                <div class="result-item">
+                    <span class="result-label">접선장 보정량 (k)</span>
+                    <span class="result-value">${k.toFixed(4)} m</span>
+                </div>` : ''}
+            </div>
+        `;
+    }
 
+    function calculate() {
+        const type = document.getElementById('curveType').value;
+        const R1 = parseFloat(document.getElementById('val-r1').value);
+        const A1 = parseFloat(document.getElementById('val-a1').value);
+        const R2 = parseFloat(document.getElementById('val-r2').value);
+        const A2 = parseFloat(document.getElementById('val-a2').value);
+        const resultBox = document.getElementById('result-box');
+        
+        let htmlContent = "";
+
+        if (type === 'basic') {
+            if (isNaN(R1) || isNaN(A1)) return alert("값을 모두 입력하세요.");
+            const res = calcBasicInfo(R1, A1);
+            htmlContent = buildResultHTML(null, res.f, res.L, res.k);
+            
+        } else if (type === 's_shape') {
+            if (isNaN(R1) || isNaN(A1) || isNaN(R2) || isNaN(A2)) return alert("값을 모두 입력하세요.");
+            const res1 = calcBasicInfo(R1, A1);
+            const res2 = calcBasicInfo(R2, A2);
+            htmlContent = buildResultHTML("▶ 곡선 1 (R1) 구간", res1.f, res1.L, res1.k) + 
+                          buildResultHTML("▶ 곡선 2 (R2) 구간", res2.f, res2.L, res2.k);
+
+        } else if (type === 'egg') {
+            if (isNaN(R1) || isNaN(R2) || isNaN(A1)) return alert("값을 모두 입력하세요.");
+            if (R1 === R2) return alert("계란형은 R1과 R2가 달라야 합니다.");
+            
+            // 계란형 클로소이드 곡률차 계산
+            const deltaCurv = Math.abs((1 / R1) - (1 / R2));
+            const L = (A1 * A1) * deltaCurv;
+            
+            // 계란형 이정량: f = L^2 / 24 * (1/R1 - 1/R2)
+            const f = (Math.pow(L, 2) / 24) * deltaCurv;
+            
+            htmlContent = buildResultHTML(null, f, L, null);
+        }
+
+        resultBox.innerHTML = htmlContent;
         resultBox.style.display = 'block';
     }
+
+    // 초기화
+    changeType();
 </script>
 
 </body>
